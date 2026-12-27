@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Жива теорія груп: куб</title>
+<meta name="claude:search" content="Інтерактивний вступ до теорії груп українською, рівень 1. Крутиш гральний кубик навколо осей крізь грані, вершини й ребра, збираєш усі 24 повороти, порівнюєш порядок двох поворотів і бачиш, як чотири діагоналі куба пояснюють число 24. Бірюзове тло, білий кубик. Group theory explorer, rotation group of the cube, S4.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238fd6d0'/%3E%3Crect x='6' y='6' width='20' height='20' rx='4' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23d9302a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="site">Жива теорія груп, рівень 1</p>
+    <div class="intro">
+      <h1>Кубик має рівно 24 повороти. Знайди всі.</h1>
+      <p>Поворот рахується, якщо кубик знову стає рівно у свою клітинку, хай і іншим боком. Торкайся кружечків: кожен крутить кубик навколо своєї осі.</p>
+    </div>
+    <div class="play">
+      <div class="stage" id="die"><canvas aria-hidden="true"></canvas></div>
+      <fieldset class="seg" id="kinds">
+        <legend>Вісь проходить крізь</legend>
+        <label><input type="radio" name="kind" value="face" checked><span>грань<small>90°</small></span></label>
+        <label><input type="radio" name="kind" value="vertex"><span>вершину<small>120°</small></span></label>
+        <label><input type="radio" name="kind" value="edge"><span>ребро<small>180°</small></span></label>
+      </fieldset>
+    </div>
+    <div class="found">
+      <p class="count"><b id="count">1</b> з 24</p>
+      <p id="status" aria-live="polite">Кубик стоїть, як на початку. Це теж поворот: на 0°.</p>
+      <div class="rows" id="rows"></div>
+      <div class="actions">
+        <button type="button" id="hint">Підказка</button>
+        <button type="button" id="reset" class="quiet">Почати знову</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="order">
+  <div class="wrap">
+    <div class="text">
+      <h2>Порядок має значення</h2>
+      <p>Вибери два повороти. Лівий кубик зробить їх по черзі, правий навпаки.</p>
+      <div class="picks">
+        <label>Перший поворот<select id="first"></select></label>
+        <label>Другий поворот<select id="second"></select></label>
+      </div>
+      <button type="button" id="run">Покрутити обидва</button>
+    </div>
+    <div class="pair">
+      <figure><div class="stage" id="left"><canvas aria-hidden="true"></canvas></div><figcaption>перший, потім другий</figcaption></figure>
+      <figure><div class="stage" id="right"><canvas aria-hidden="true"></canvas></div><figcaption>другий, потім перший</figcaption></figure>
+      <p id="verdict" aria-live="polite"></p>
+    </div>
+    <div class="share">
+      <p>Усього є 24 × 24 = 576 пар поворотів. Порядок байдужий лише для 120 із них.</p>
+      <div class="bar" role="img" aria-label="120 пар із 576, приблизно 21 відсоток"><i></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <div class="wrap">
+    <div class="text">
+      <h2>Чому саме 24</h2>
+      <p>Усередині куба чотири діагоналі, від вершини до протилежної вершини. Кожен поворот якось їх переставляє, і різні повороти дають різні перестановки.</p>
+      <p>Чотири речі можна розставити лише <span class="nb">4 × 3 × 2 × 1 = 24</span> способами. Тому поворотів не може бути більше, і всі 24 справді є.</p>
+    </div>
+    <div class="play">
+      <div class="stage" id="glass"><canvas aria-hidden="true"></canvas></div>
+      <fieldset class="seg" id="glassKinds">
+        <legend>Вісь проходить крізь</legend>
+        <label><input type="radio" name="gkind" value="face"><span>грань<small>90°</small></span></label>
+        <label><input type="radio" name="gkind" value="vertex"><span>вершину<small>120°</small></span></label>
+        <label><input type="radio" name="gkind" value="edge" checked><span>ребро<small>180°</small></span></label>
+      </fieldset>
+    </div>
+    <div class="perm">
+      <svg id="perm" viewBox="0 0 320 170" role="img" aria-labelledby="permText"></svg>
+      <p id="permText" aria-live="polite"></p>
+      <button type="button" id="glassReset" class="quiet">На початок</button>
+    </div>
+  </div>
+</section>
+
+<section class="group">
+  <div class="wrap">
+    <h2>Це і є група</h2>
+    <p class="lead">Група має чотири властивості, і всі їх видно на цьому кубику.</p>
+    <dl>
+      <div><dt>Замкненість</dt><dd>Два повороти поспіль завжди дають якийсь один із тих самих 24.</dd></div>
+      <div><dt>Нейтральний елемент</dt><dd>Є поворот, який нічого не змінює: на 0°.</dd></div>
+      <div><dt>Обернений елемент</dt><dd>Кожен поворот можна відкрутити назад, і це теж один із 24.</dd></div>
+      <div><dt>Асоціативність</dt><dd>Три повороти поспіль можна групувати як завгодно: (ab)c = a(bc). А от міняти місцями зазвичай не можна.</dd></div>
+    </dl>
+    <p>Група поворотів куба влаштована точно так само, як S₄, група всіх перестановок чотирьох предметів. Для куба ці предмети й є його діагоналі.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Рівень 2 ще в роботі: карта цієї групи, граф Келі.</p>
+    <p><a href="https://github.com/vojd11/living-groups">Код на GitHub</a></p>
+  </div>
+</footer>
+
+<script type="module" src="js/level1.js"></script>
+</body>
+</html>
